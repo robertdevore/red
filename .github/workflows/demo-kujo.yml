@@ -1,0 +1,26 @@
+name: Build Red for local Kujo demo
+on:
+  push:
+    branches: [demo/kujo-red-b6c6cfe]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b6c6cfea5d75d4188f8dcfb09fb81b727e6ed3b5
+          persist-credentials: false
+      - run: rustup update stable --no-self-update
+      - run: cargo +stable build --locked --bin red
+      - run: tar czf red.tar.gz -C target/debug red
+      - uses: actions/upload-artifact@v4
+        with:
+          name: red-macos
+          path: red.tar.gz
+          retention-days: 1
