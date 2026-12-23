@@ -5930,6 +5930,47 @@ mod tests {
     }
 
     #[test]
+    fn kujo_literals_use_the_default_theme_constant_style() {
+        let theme = parse_vscode_theme("themes/red.json").unwrap();
+        let constant = theme.get_style("constant.builtin").unwrap();
+        let mut highlighter = Highlighter::new(&theme).unwrap();
+        let code = "let values := [42, true, false, null]\n";
+        let styles = highlighter.highlight("kujo", code).unwrap();
+
+        for token in ["42", "true", "false", "null"] {
+            assert_eq!(
+                effective_style_at(&styles, code.find(token).unwrap()),
+                Some(&constant),
+                "{token}"
+            );
+        }
+    }
+
+    #[test]
+    fn kujo_functions_and_parameters_keep_their_default_theme_styles() {
+        let theme = parse_vscode_theme("themes/red.json").unwrap();
+        let function = theme.get_style("function").unwrap();
+        let parameter = theme.get_style("variable.parameter").unwrap();
+        let variable = theme.get_style("variable").unwrap();
+        let mut highlighter = Highlighter::new(&theme).unwrap();
+        let code = "func add(value) { return value + 1 }\nlet result := add(2)\n";
+        let styles = highlighter.highlight("kujo", code).unwrap();
+
+        for (token, expected) in [
+            ("add(value)", &function),
+            ("value", &parameter),
+            ("result", &variable),
+            ("add(2)", &function),
+        ] {
+            assert_eq!(
+                effective_style_at(&styles, code.find(token).unwrap()),
+                Some(expected),
+                "{token}"
+            );
+        }
+    }
+
+    #[test]
     fn kujo_highlights_files_and_markdown_fences() {
         let theme = theme_with_scopes(&["keyword", "string", "function", "comment"]);
         let mut highlighter = Highlighter::new(&theme).unwrap();
