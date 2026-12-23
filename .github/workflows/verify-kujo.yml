@@ -1,0 +1,22 @@
+name: Verify Kujo in Red
+on:
+  push:
+    branches: [verify/kujo-b6c6cfe]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b6c6cfea5d75d4188f8dcfb09fb81b727e6ed3b5
+          persist-credentials: false
+      - run: rustup update stable --no-self-update
+      - run: cargo +stable test --locked --lib -- kujo syntax_indent lists_bundled_language_ids_in_display_order highlights_supported_languages
+      - run: cargo +stable run --locked --bin red -- language check-indent tests/fixtures/indent/bundled.json
+      - run: cargo +stable test --locked --lib highlighter::tests
