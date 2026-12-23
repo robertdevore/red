@@ -1,4 +1,4 @@
-; Kujo highlighting queries
+; Adapted from kujolang/tree-sitter-kujo. See licenses/tree-sitter-kujo-MIT.txt.
 
 "func" @keyword
 "let" @keyword
@@ -26,8 +26,7 @@
 (break_statement) @keyword
 (continue_statement) @keyword
 
-(identifier) @variable
-
+; A catch-all identifier capture would override function and parameter styles.
 (function_definition
   name: (identifier) @function)
 
@@ -53,10 +52,10 @@
   name: (identifier) @variable)
 
 (parameter_list
-  (identifier) @parameter)
+  (identifier) @variable.parameter)
 
-(number) @number
-(boolean) @boolean
+(number) @constant.builtin.number
+(boolean) @constant.builtin.boolean
 (null) @constant.builtin
 (string) @string
 (comment) @comment
